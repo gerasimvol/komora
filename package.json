@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "dependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "name": "komora",
+  "scripts": {
+    "build": "node build.cjs"
+  }
+}
