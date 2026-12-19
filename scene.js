@@ -427,7 +427,7 @@ pullButton.className='label pull';pullButton.title='Потягни вниз аб
 pullButton.tabIndex=-1
 pullButton.setAttribute('aria-hidden','true')
 view.append(pullButton)
-let lit=true,dragY=null
+let lit=false,dragY=null
 function setLight(on){
  lit=on
  connect(on)
@@ -562,7 +562,7 @@ function resize(){
  camera.updateProjectionMatrix();render()
 }
 $('before').onclick=()=>select(0);$('after').onclick=()=>select(1)
-ceiling.visible=false
+marks.visible=things.visible=ceiling.visible=wiring.visible=false
 for(const [id,item] of [['dims',marks],['things',things],['roof',ceiling],['wires',wiring]])$(id).onclick=()=>{$(id).setAttribute('aria-checked',String(item.visible=!item.visible));render()}
 const menu=$('menu')
 const mobileLayout=matchMedia('(max-width:780px), (pointer:coarse) and (max-height:480px)')
@@ -620,4 +620,4 @@ let pendingFrame=0
 controls.addEventListener('change',()=>{
  if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;render()})
 })
-resize();select(1);new ResizeObserver(resize).observe(view)
+resize();select(0);new ResizeObserver(resize).observe(view)
