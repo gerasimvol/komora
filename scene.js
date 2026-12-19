@@ -329,7 +329,35 @@ function fighter(x,z){
  bar(g,scarlet,V(s*.087,.067+t*.04,-.134),V(s*.087,.067+t*.04,.076),.008)
  }
 }
-fighter(R-.104,1.51);fighter(R-.104,1.89)
+fighter(R-.104,1.51)
+function walker(x,z){
+ const g=model(x,z), joint=paint(0x505762), armor=paint(0xc2c8ce)
+ // Four articulated legs with staggered feet and round hinge plates.
+ for(const side of [-1,1])for(const end of [-1,1]){
+  const X=side*.039,hip=end*.061,knee=hip+side*end*.015,foot=hip+side*end*.026
+  box(g,joint,X,.01,foot,.05,.02,.057)
+  box(g,steel,X,.026,foot,.036,.016,.04)
+  bar(g,armor,V(X,.03,foot),V(X,.09,knee),.013)
+  bar(g,steel,V(X,.09,knee),V(X,.159,hip),.016)
+  for(const [y,Z,r] of [[.09,knee,.018],[.156,hip,.022]]){
+   bar(g,joint,V(X-.019,y,Z),V(X+.019,y,Z),r)
+   bar(g,armor,V(X+side*.019,y,Z),V(X+side*.024,y,Z),r*.65)
+  }
+ }
+ box(g,joint,0,.169,0,.084,.041,.17)
+ box(g,steel,0,.211,0,.118,.07,.198)
+ for(const side of [-1,1]){
+  for(const Z of [-.065,0,.065])box(g,armor,side*.061,.211,Z,.009,.062,.059)
+  box(g,steel,side*.048,.248,0,.039,.013,.19).rotation.z=-side*.55
+ }
+ brick(g,armor,.256,0,.076,.015,.177)
+ bar(g,joint,V(0,.205,.09),V(0,.195,.147),.024)
+ brick(g,steel,.195,.164,.08,.052,.071)
+ box(g,tyre,0,.203,.201,.074,.013,.006)
+ box(g,scarlet,0,.203,.205,.052,.005,.003)
+ for(const side of [-1,1])bar(g,joint,V(side*.022,.176,.19),V(side*.022,.176,.238),.006)
+}
+walker(R-.104,1.825)
 const crane=model(R-.11,2.34)
 brick(crane,scarlet,.055,0,.126,.056,.35);brick(crane,gold,.114,-.111,.12,.07,.098)
 for(const x of [-.063,.063])for(const z of [-.135,-.06,.09,.146])ring(crane,tyre,V(x,.033,z),.022,.011)
@@ -540,24 +568,33 @@ const menu=$('menu')
 const mobileLayout=matchMedia('(max-width:780px), (pointer:coarse) and (max-height:480px)')
 const header=document.querySelector('header'),footer=document.querySelector('footer')
 const mode=menu.querySelector('.mode'),layers=menu.querySelector('.layers'),actions=menu.querySelector('.actions')
+// Reserve 242px for both toolbars and keep at least 358px for the room.
+const fitsControls=matchMedia('(min-width:350px) and (min-height:600px)')
 function arrangeControls(){
  const mobile=mobileLayout.matches
+ const inline=mobile&&fitsControls.matches
+ const collapsed=mobile&&!inline
  if(menu.open)menu.close()
+ document.body.classList.toggle('mobile',mobile)
+ document.body.classList.toggle('inline',inline)
  document.body.classList.toggle('desktop',!mobile)
- footer.hidden=mobile
- $('photos').classList.toggle('glass',!mobile)
+ footer.hidden=collapsed
+ $('photos').classList.toggle('glass',!collapsed)
  pullButton.tabIndex=mobile?-1:0
  pullButton.setAttribute('aria-hidden',String(mobile))
- if(mobile){
+ if(collapsed){
  menu.insertBefore(mode,actions);menu.insertBefore(layers,actions)
  actions.append($('photos'),$('reset'))
  }else{
  header.append(mode,$('photos'))
- footer.prepend(layers);$('resetBar').append($('reset'))
+ footer.prepend(layers)
+ const resetParent=inline?layers:$('resetBar')
+ resetParent.append($('reset'))
  }
  resize()
 }
 mobileLayout.addEventListener('change',arrangeControls)
+fitsControls.addEventListener('change',arrangeControls)
 arrangeControls()
 $('openMenu').onclick=()=>menu.showModal()
 $('dismiss').onclick=()=>menu.close()

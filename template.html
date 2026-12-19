@@ -21,7 +21,7 @@ svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 [role=switch] i{width:40px;height:24px;border-radius:24px;background:#59595e;padding:3px;transition:background .18s}
 i:before{content:"";display:block;background:white;border-radius:50%;width:18px;height:18px;transition:transform .22s cubic-bezier(.2,.8,.25,1);box-shadow:0 1px 4px #0003}
 [aria-checked=true] i{background:#30d158}[aria-checked=true] i:before{transform:translateX(16px)}
-#view{position:absolute;inset:max(10%,80px) 0;overflow:hidden}canvas{cursor:grab;display:block}canvas:active{cursor:grabbing}
+#view{position:fixed;inset:max(10%,80px) 0;overflow:hidden}canvas{cursor:grab;display:block}canvas:active{cursor:grabbing}
 .label{position:absolute;transform:translate(-50%,-50%);pointer-events:none;font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;white-space:nowrap;background:#19191df2;border:1px solid #ffffff40;padding:4px 9px;border-radius:9px;box-shadow:0 2px 6px #0002}
 .label.shelf{background:#36200cd9;color:#ffedd5;font-size:11px;font-weight:500;padding:2px 5px;border-radius:5px;border:0}.area{color:#101013;background:#fff;font-size:16px}
 dialog{width:min(94%,1100px);padding:20px}dialog::backdrop{background:#000b}dialog div{justify-content:space-between;gap:10px}dialog img{width:32%;height:auto;border-radius:14px}dialog h2{font-size:20px}
@@ -80,7 +80,7 @@ header{position:fixed;inset:20px 3% auto;width:auto;flex-direction:row;justify-c
 #menu h2{font-size:19px;letter-spacing:-.02em;margin:0}
 #menu button{height:46px;padding:0 12px;font-size:15px}
 #menu button span{display:inline}
-#menu #dismiss{font-size:23px;font-weight:400;background:#ffffff12}
+
 #menu nav{display:flex;position:static;box-shadow:none;background:#ffffff0e;border:0;border-radius:17px;padding:3px}
 #menu .mode button{flex:1;border-radius:14px}
 #menu [aria-pressed=true]{color:#101013;background:#fff}
@@ -109,12 +109,34 @@ body.desktop footer{inset:auto 3% 3%;width:auto;flex-direction:row}
 body.desktop footer .layers{display:flex;border-radius:30px}
 body.desktop #view{inset:9% 0}
 body.desktop button.pull{opacity:1;width:auto;height:32px;padding:0 10px;border-radius:10px}
+
+#menu #dismiss,body.mobile #close{
+ display:grid;place-items:center;padding:0;width:44px;height:44px;flex:none;
+ background:#ffffff12;border-radius:50%;color:white;gap:0
+}
+#dismiss svg,#close svg{display:block;width:24px;height:24px;stroke-width:2}
+body.desktop #close svg,body.mobile #close span,body.inline #openMenu,
+body.inline #photos span,body.inline #resetBar{display:none}
+body.inline header{pointer-events:auto;inset:12px 14px auto;height:54px}
+body.inline h1{font-size:21px}
+body.inline header nav{left:55%}
+body.inline header nav button,body.inline header nav:before{width:66px}
+body.inline #photos{width:44px;padding:0}
+body.inline footer{inset:auto 12px 12px}
+body.inline footer .layers{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;
+ max-width:370px;padding:5px;gap:2px 6px;border-radius:25px
+}
+body.inline .layers button{font-size:14px;padding:0 10px;gap:5px;justify-content:space-between}
+body.inline #reset{background:#ffffff0d;justify-content:center}
+body.inline #reset span{display:inline}
+body.inline #view{inset:74px 0 168px}
 </style>
 <header><h1>Комора</h1><button class="glass" id="openMenu" aria-label="Меню" aria-haspopup="dialog" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header><footer hidden><nav id="resetBar"></nav></footer>
 <img hidden id="osb" src="data:image/png;base64,OSB_IMAGE"><div id="view"></div>
 <dialog id="menu" aria-labelledby="menuTitle">
-<div class="heading"><h2 id="menuTitle">Меню</h2><button id="dismiss" aria-label="Закрити меню" autofocus>×</button></div>
+<div class="heading"><h2 id="menuTitle">Меню</h2><button id="dismiss" aria-label="Закрити меню" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
 <nav class="mode after"><button id="before" aria-pressed="false">До</button><button id="after" aria-pressed="true">Після</button></nav>
 <nav class="layers"><button id="dims" role="switch" aria-checked="true">Розміри<i></i></button><button id="things" role="switch" aria-checked="false">Речі<i></i></button><button id="wires" role="switch" aria-checked="true">Проводка<i></i></button><button id="roof" role="switch" aria-checked="false">Стеля<i></i></button><button id="light" role="switch" aria-checked="true">Світло<i></i></button></nav>
 <nav class="actions"><button id="photos" aria-label="Фото до ремонту"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 5-6 5 5"/></svg><span>Фото</span></button><button id="reset" title="Повернути початковий ракурс" aria-label="Повернути початковий ракурс"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg><span>Скинути вид</span></button></nav></dialog>
-<dialog id="gallery"><div><h2>До ремонту</h2><button id="close">Готово</button></div><div>PHOTOS</div></dialog>
+<dialog id="gallery"><div><h2>До ремонту</h2><button id="close" aria-label="Закрити фото"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg><span>Готово</span></button></div><div>PHOTOS</div></dialog>
