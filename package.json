@@ -5,6 +5,7 @@
   },
   "name": "komora",
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node scripts/build.cjs",
+    "check": "node scripts/build.cjs --check"
   }
 }

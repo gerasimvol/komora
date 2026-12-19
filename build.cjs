@@ -1,3 +1,0 @@
-const fs=require('fs')
-const js=require('esbuild').buildSync({entryPoints:['scene.js'],alias:{three:'./lib/three.module.min.js'},bundle:true,minify:true,write:false}).outputFiles[0].text
-fs.writeFileSync('docs/index.html',fs.readFileSync('template.html','utf8').replace('OSB_IMAGE',fs.readFileSync('osb.png').toString('base64')).replace('PHOTOS',[7485,7486,7488].map((n,i)=>'<img alt="'+['Вікно та стелаж','Вхід','Ніша'][i]+'" src="data:image/jpeg;base64,'+fs.readFileSync(n+'.jpg').toString('base64')+'">').join(''))+'<!--'+fs.readFileSync('lib/LICENSE','utf8')+'--><script>'+js.replaceAll('</script','<\\/script')+'</script>')
