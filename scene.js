@@ -38,10 +38,23 @@ function box(parent,material,x,y,z,X,Y,Z){
  m.castShadow=parent===storage
  return m
 }
+const slab=.08, wallDepth=.064
+// Use a single texture coordinate system across the L and the wall footprints.
+function floorPiece(parent,x,z,width,depth){
+ const part=box(parent,stone,x,-slab/2,z,width,slab,depth)
+ const {position,uv}=part.geometry.attributes
+ for(let j=0;j<position.count;j++){
+  if(part.geometry.attributes.normal.getY(j)!==1)continue
+  uv.setXY(j,(x+position.getX(j))/w,1-(z+position.getZ(j))/d)
+ }
+ return part
+}
 const walls=points.map(([x,z],i)=>{
  const [X,Z]=points[(i+1)%6],len=Math.hypot(X-x,Z-z)
  const g=group();g.position.set(x,0,z);g.rotation.y=-Math.atan2(Z-z,X-x)
- const piece=(l,r,low,high,m)=>box(g,m,(l+r)/2,(low+high)/2,-.032,r-l,high-low,.064)
+ const piece=(l,r,low,high,m)=>box(g,m,(l+r)/2,(low+high)/2,-wallDepth/2,r-l,high-low,wallDepth)
+ // The existing wall sits outside the measured interior. Cut its base with it.
+ floorPiece(g,len/2,-wallDepth/2,len,wallDepth)
  const paint=(l,r)=>{piece(l,r,0,1.04,green);piece(l,r,1.04,h,white);}
  if(i===0){
  paint(0,.28);paint(1.5,w);piece(.28,1.5,0,1.04,green);piece(.28,1.5,1.78,h,white)
@@ -61,9 +74,8 @@ const walls=points.map(([x,z],i)=>{
  bases.push(box(g,stone,(u+v)/2,baseH/2,plinth/2,v-u,baseH,plinth))
  return {g,bases,len,nx:(Z-z)/len,nz:(x-X)/len}
 })
-const floor=[]
 for(const [x,z,width,depth] of [[0,0,w,k],[n,k,w-n,d-k]]){
- floor.push(box(scene,stone,x+width/2,-.04,z+depth/2,width,.08,depth))
+ floorPiece(scene,x+width/2,z+depth/2,width,depth)
  const panel=box(ceiling,gray,x+width/2,h+.016,z+depth/2,width,.032,depth)
  const rows=Math.round(depth/.105)
  for(let j=0;j<rows;j++){
@@ -562,7 +574,8 @@ function resize(){
  camera.updateProjectionMatrix();render()
 }
 $('before').onclick=()=>select(0);$('after').onclick=()=>select(1)
-marks.visible=things.visible=ceiling.visible=wiring.visible=false
+marks.visible=things.visible=ceiling.visible=false
+wiring.visible=true
 for(const [id,item] of [['dims',marks],['things',things],['roof',ceiling],['wires',wiring]])$(id).onclick=()=>{$(id).setAttribute('aria-checked',String(item.visible=!item.visible));render()}
 const menu=$('menu')
 const mobileLayout=matchMedia('(max-width:780px), (pointer:coarse) and (max-height:480px)')
